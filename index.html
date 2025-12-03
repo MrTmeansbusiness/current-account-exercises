@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Current Account of the Balance of Payments – Short Exercises</title>
+  <style>
+    :root{
+      --bg:#0b1324;
+      --card:#111a34;
+      --muted:#8fa0c2;
+      --accent:#7dd3fc;
+      --ok:#22c55e;
+      --bad:#ef4444;
+      --border:rgba(255,255,255,0.08);
+    }
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:#e6edf6; background: radial-gradient(1200px 600px at 10% -10%, #182449 0%, rgba(11,19,36,0) 70%),
+                      radial-gradient(1000px 500px at 110% 10%, #10203f 0%, rgba(11,19,36,0) 60%),
+                      var(--bg);
+    }
+    .container{max-width:1000px; margin:56px auto; padding:0 20px}
+    h1{font-size:2rem; line-height:1.2; margin:0 0 10px; letter-spacing:.2px}
+    h2{font-size:1.2rem; margin:30px 0 14px; color:#dbe4f4}
+    .card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:0 10px 24px rgba(2,8,23,.35), inset 0 1px 0 rgba(255,255,255,.03)}
+    .subtle{color:var(--muted)}
+    /* Task 1 */
+    .grid{display:grid; grid-template-columns:1.2fr 1fr; gap:16px}
+    .term{background:rgba(255,255,255,0.02); border:1px solid var(--border); padding:14px; border-radius:14px}
+    .dropzone{min-height:64px; background:rgba(125,211,252,0.05); border:2px dashed rgba(125,211,252,0.35); border-radius:12px; padding:12px; display:flex; align-items:center; transition:border-color .2s ease, box-shadow .2s ease, background .2s ease}
+    .definition-bank{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:12px}
+    .def{background:#0d1a34; border:1px solid var(--border); border-radius:12px; padding:12px; cursor:grab; user-select:none; transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease}
+    .def:hover{transform:translateY(-1px); box-shadow:0 6px 16px rgba(2,8,23,.35)}
+    .def.dragging{opacity:.75; box-shadow:0 10px 24px rgba(2,8,23,.55)}
+    /* per-tile feedback badges */
+    .def.correctTile{border-color: rgba(34,197,94,.7)}
+    .def.incorrectTile{border-color: rgba(239,68,68,.7)}
+    .def.correctTile::after, .def.incorrectTile::after{
+      content: '';
+      width: 18px; height: 18px; border-radius: 50%; display:block; margin-left:8px; float:right; margin-top:2px;
+    }
+    .def.correctTile::after{ background: radial-gradient(circle at 30% 30%, #fff 0 15%, transparent 16%) , linear-gradient(#22c55e,#22c55e); mask: radial-gradient(circle 1px at 30% 35%, transparent 98%, #000) , none; box-shadow: 0 0 0 2px rgba(34,197,94,.35)}
+    .def.incorrectTile::after{ background: linear-gradient(#ef4444,#ef4444); mask: linear-gradient(transparent 45%, #000 45% 55%, transparent 55%), linear-gradient(90deg, transparent 45%, #000 45% 55%, transparent 55%); box-shadow: 0 0 0 2px rgba(239,68,68,.35)}
+    .dropzone.over{outline:2px solid var(--accent)}
+    .pill{display:inline-block; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,0.06); font-size:.78rem; color:var(--muted)}
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center}
+    button{background:linear-gradient(140deg,#0f4163,#0ea5e9); border:0; color:white; padding:10px 16px; border-radius:12px; cursor:pointer; box-shadow:0 6px 16px rgba(14,165,233,.25); transition:filter .15s ease, transform .04s ease}
+    button:hover{filter:brightness(1.05)}
+    button:active{transform:translateY(1px)}
+    button.secondary{background:transparent; border:1px solid var(--border); color:#cbd5e1; box-shadow:none}
+    .result{margin-left:auto; font-weight:600}
+    .ok{color:var(--ok)}
+    .bad{color:var(--bad)}
+    /* Task 2 */
+    table{width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px}
+    th,td{padding:12px; text-align:left}
+    thead th{background:rgba(255,255,255,0.05); border-bottom:1px solid var(--border)}
+    tbody tr td{border-bottom:1px solid var(--border)}
+    tbody tr:last-child td{border-bottom:0}
+    tbody tr:hover td{background:rgba(255,255,255,0.02)}
+    .num{font-variant-numeric:tabular-nums}
+    input[type="text"]{width:180px; padding:10px 12px; border-radius:12px; background:#0b1831; color:#e6edf6; border:1px solid var(--border); transition:border-color .15s ease, box-shadow .15s ease}
+    .hint{font-size:.85rem; color:var(--muted)}
+    .tag{font-size:.75rem; color:var(--muted)}
+    /* feedback states */
+    .dropzone.correct{border-color: rgba(34,197,94,.9); background:rgba(34,197,94,.06); box-shadow: 0 0 0 2px rgba(34,197,94,.35) inset}
+    .dropzone.incorrect{border-color: rgba(239,68,68,.9); background:rgba(239,68,68,.06); box-shadow: 0 0 0 2px rgba(239,68,68,.35) inset}
+    input[type="text"].correct{border-color: rgba(34,197,94,.9); box-shadow: 0 0 0 2px rgba(34,197,94,.35) inset}
+    input[type="text"].incorrect{border-color: rgba(239,68,68,.9); box-shadow: 0 0 0 2px rgba(239,68,68,.35) inset}
+
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Current account of the balance of payments — short exercises</h1>
+
+    <h2>Task 1 – Find the definitions</h2>
+    <div class="card">
+      <p class="subtle">Drag each definition tile into the matching term box.</p>
+      <div class="grid" id="task1">
+        <div>
+          <div class="term">
+            <div class="pill">Term</div>
+            <div class="num">Trade in goods</div>
+            <div class="dropzone" data-term="trade_goods"></div>
+          </div>
+          <div class="term">
+            <div class="pill">Term</div>
+            <div class="num">Trade in goods deficit</div>
+            <div class="dropzone" data-term="trade_goods_deficit"></div>
+          </div>
+          <div class="term">
+            <div class="pill">Term</div>
+            <div class="num">Trade in goods surplus</div>
+            <div class="dropzone" data-term="trade_goods_surplus"></div>
+          </div>
+          <div class="term">
+            <div class="pill">Term</div>
+            <div class="num">Trade in services</div>
+            <div class="dropzone" data-term="trade_services"></div>
+          </div>
+          <div class="term">
+            <div class="pill">Term</div>
+            <div class="num">Trade in services surplus</div>
+            <div class="dropzone" data-term="trade_services_surplus"></div>
+          </div>
+          <div class="term">
+            <div class="pill">Term</div>
+            <div class="num">Primary income</div>
+            <div class="dropzone" data-term="primary_income"></div>
+          </div>
+          <div class="term">
+            <div class="pill">Term</div>
+            <div class="num">Secondary income</div>
+            <div class="dropzone" data-term="secondary_income"></div>
+          </div>
+        </div>
+        <div>
+          <div class="definition-bank" id="defBank"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="checkT1">Check answers</button>
+        <button class="secondary" id="resetT1">Reset</button>
+        <div class="result" id="t1Result"></div>
+      </div>
+    </div>
+
+    <h2>Task 2 – Fill the missing parts of South Africa’s current account (Rand millions, 2015)</h2>
+    <div class="card">
+      <div class="hint">Enter negatives with a minus sign. Commas are fine.</div>
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Rand (millions)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Exports of goods</td><td class="num">1,041,438</td></tr>
+          <tr><td>Imports of goods</td><td class="num">1,075,850</td></tr>
+          <tr>
+            <td>Balance of trade in goods</td>
+            <td><input type="text" id="goodsBal" placeholder="Enter figure" /></td>
+          </tr>
+          <tr><td>Exports of services</td><td class="num">191,656</td></tr>
+          <tr><td>Imports of services</td><td class="num">197,643</td></tr>
+          <tr>
+            <td>Balance of trade in services</td>
+            <td><input type="text" id="servicesBal" placeholder="Enter figure" /></td>
+          </tr>
+          <tr><td>Primary income (net)</td><td class="num">-100,366</td></tr>
+          <tr><td>Secondary income (net)</td><td class="num">-33,533</td></tr>
+          <tr>
+            <td><strong>Current account balance</strong></td>
+            <td><input type="text" id="cab" placeholder="Enter figure" /></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="actions">
+        <button id="checkT2">Check answers</button>
+        <button class="secondary" id="resetT2">Reset</button>
+        <div class="result" id="t2Result"></div>
+      </div>
+      <div class="hint" style="margin-top:8px">Formula: CAB = Balance of trade in goods + Balance of trade in services + Primary income (net) + Secondary income (net)</div>
+    </div>
+
+    <h2>Task 3 – Sort examples into primary vs secondary income</h2>
+    <div class="card">
+      <p class="subtle">Drag each example into the correct category box.</p>
+      <div class="grid" id="task3">
+        <div>
+          <div class="term">
+            <div class="pill">Category</div>
+            <div class="num">Primary income</div>
+            <div class="dropzone" data-cat="primary" id="t3Primary"></div>
+          </div>
+          <div class="term">
+            <div class="pill">Category</div>
+            <div class="num">Secondary income</div>
+            <div class="dropzone" data-cat="secondary" id="t3Secondary"></div>
+          </div>
+        </div>
+        <div>
+          <div class="definition-bank" id="defBank3"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="checkT3">Check answers</button>
+        <button class="secondary" id="resetT3">Reset</button>
+        <div class="result" id="t3Result"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ------------ Task 1 logic -------------
+    const definitions = [
+      { id:'trade_goods', text:'The value of exported goods and the value of imported goods' },
+      { id:'trade_goods_deficit', text:'Expenditure on imported goods exceeds revenue from exported goods'},
+      { id:'trade_goods_surplus', text:'Revenue from exported goods exceeds expenditure on imported goods'},
+      { id:'trade_services', text:'The value of exported services and the value of imported services'},
+      { id:'trade_services_surplus', text:'Revenue from exported services exceeds expenditure on imported services'},
+      { id:'primary_income', text:'Income earned by people working in different countries, and investment income which comes into and goes out of the country'},
+      { id:'secondary_income', text:'Transfers between residents and non-residents of money, goods or services, not in return for anything else (covers gifts and charitable donations)'}
+    ];
+
+    const defBank = document.getElementById('defBank');
+    function buildBank(){
+      defBank.innerHTML = '';
+      // randomise order each load
+      [...definitions].sort(() => Math.random() - 0.5).forEach(d => {
+        const el = document.createElement('div');
+        el.className='def'; el.draggable=true; el.textContent=d.text; el.dataset.answer=d.id;
+        el.addEventListener('dragstart', e=>{ el.classList.add('dragging'); e.dataTransfer.setData('text/plain', d.id); });
+        el.addEventListener('dragend', ()=> el.classList.remove('dragging'));
+        defBank.appendChild(el);
+      });
+    }
+
+    function setupDropzones(){
+      const clearMarks = ()=> document.querySelectorAll('.dropzone').forEach(z=> z.classList.remove('correct','incorrect'));
+      document.querySelectorAll('.dropzone').forEach(z =>{
+        z.addEventListener('dragover', e=>{ e.preventDefault(); z.classList.add('over'); });
+        z.addEventListener('dragleave', ()=> z.classList.remove('over'));
+        z.addEventListener('drop', e=>{
+          e.preventDefault(); z.classList.remove('over');
+          const id = e.dataTransfer.getData('text/plain');
+          // find the dragged element - it might still be in the bank or already placed
+          let dragged = [...document.querySelectorAll('.def')].find(d=>d.dataset.answer===id && d.parentElement);
+          if(!dragged) return;
+          // If zone already has a child, move it back to bank first
+          if(z.firstElementChild){ defBank.appendChild(z.firstElementChild); }
+          z.appendChild(dragged);
+          // Clear any previous right/wrong highlighting so they can re-check
+          clearMarks();
+        });
+      });
+      // Allow dragging back to the definition bank
+      defBank.addEventListener('dragover', e=>{ e.preventDefault(); defBank.classList.add('over'); });
+      defBank.addEventListener('dragleave', ()=> defBank.classList.remove('over'));
+      defBank.addEventListener('drop', e=>{
+        e.preventDefault(); defBank.classList.remove('over');
+        const dragged = document.querySelector('.def.dragging');
+        // Only accept Task 1 tiles (Task 3 tiles have dataset.origin==='t3')
+        if(dragged && !dragged.dataset.origin){
+          defBank.appendChild(dragged);
+          clearMarks();
+        }
+      });
+    }
+
+    function resetTask1(){
+      // move all placed defs back to bank
+      document.querySelectorAll('.dropzone .def').forEach(d => defBank.appendChild(d));
+      // clear styles
+      document.querySelectorAll('.dropzone').forEach(z=>{ z.classList.remove('correct','incorrect'); });
+      document.getElementById('t1Result').textContent='';
+      buildBank();
+    }
+
+    function checkTask1(){
+      let correct = 0, total = definitions.length;
+      document.querySelectorAll('.dropzone').forEach(z=>{
+        const expected = z.dataset.term;
+        const placed = z.firstElementChild?.dataset?.answer;
+        if(placed === expected){ z.classList.add('correct'); z.classList.remove('incorrect'); correct++; }
+        else { z.classList.add('incorrect'); z.classList.remove('correct'); }
+      });
+      const res = document.getElementById('t1Result');
+      res.innerHTML = correct===total ? `<span class="ok">All ${total} correct ✔</span>` : `<span class="bad">${correct}/${total} correct</span>`;
+    }
+
+    document.getElementById('checkT1').addEventListener('click', checkTask1);
+    document.getElementById('resetT1').addEventListener('click', resetTask1);
+
+    buildBank();
+    setupDropzones();
+
+    // ------------ Task 2 logic -------------
+    const answers = {
+      goodsBal: -34412,
+      servicesBal: -5987,
+      cab: -174298
+    };
+
+    function parseNum(v){
+      if(!v) return NaN; return Number(String(v).replaceAll(',', '').trim());
+    }
+
+    function fmt(n){
+      return n.toLocaleString('en-US');
+    }
+
+    function checkField(input, expected){
+      const val = parseNum(input.value);
+      if(Number.isNaN(val)){ input.classList.remove('correct'); input.classList.add('incorrect'); return false; }
+      const ok = val === expected;
+      input.classList.toggle('correct', ok);
+      input.classList.toggle('incorrect', !ok);
+      return ok;
+    }
+
+    function resetTask2(){
+      ['goodsBal','servicesBal','cab'].forEach(id=>{
+        const el = document.getElementById(id);
+        el.value=''; el.classList.remove('correct','incorrect');
+      });
+      document.getElementById('t2Result').textContent='';
+    }
+
+    function checkTask2(){
+      const g = checkField(document.getElementById('goodsBal'), answers.goodsBal);
+      const s = checkField(document.getElementById('servicesBal'), answers.servicesBal);
+      // If first two correct, we can also compute CAB live to help
+      const cabField = document.getElementById('cab');
+      const cabOk = checkField(cabField, answers.cab);
+      const total = g + s + cabOk; // booleans to number
+      const res = document.getElementById('t2Result');
+      if(g && s && !cabOk){
+        // provide scaffold: formula reminder only (no numbers)
+        res.innerHTML = `<span class="bad">2/3 correct</span> <span class="tag">Remember: CAB = goods balance + services balance + primary income (net) + secondary income (net)</span>`;
+      } else {
+        res.innerHTML = (g && s && cabOk) ? `<span class="ok">All correct ✔</span>` : `<span class="bad">${[g,s,cabOk].filter(Boolean).length}/3 correct</span>`;
+      }
+    }
+
+    document.getElementById('checkT2').addEventListener('click', checkTask2);
+    document.getElementById('resetT2').addEventListener('click', resetTask2);
+
+    // ------------ Task 3 logic -------------
+    const examplesT3 = [
+      { id:'ex1', cat:'primary', text:'Interest received from foreign bonds' },
+      { id:'ex2', cat:'primary', text:'Dividends from overseas shares' },
+      { id:'ex3', cat:'primary', text:'Wages earned by a resident working abroad (temporary)' },
+      { id:'ex4', cat:'secondary', text:'Remittances sent by migrants to families at home' },
+      { id:'ex5', cat:'secondary', text:'Foreign aid grant for disaster relief' },
+      { id:'ex6', cat:'secondary', text:'Gifts and charitable donations from abroad' },
+      { id:'ex7', cat:'primary', text:'Profits repatriated by a domestic firm from its foreign subsidiary' },
+      { id:'ex8', cat:'secondary', text:'Pension transfers paid from abroad with no service in return' }
+    ];
+
+    const defBank3 = document.getElementById('defBank3');
+    function buildBank3(){
+      defBank3.innerHTML = '';
+      [...examplesT3].sort(()=>Math.random()-0.5).forEach(ex=>{
+        const el = document.createElement('div');
+        el.className = 'def';
+        el.draggable = true;
+        el.textContent = ex.text;
+        el.dataset.cat = ex.cat;
+        el.dataset.origin = 't3';
+        el.addEventListener('dragstart', e=>{ el.classList.add('dragging'); e.dataTransfer.setData('text/plain', JSON.stringify({cat:ex.cat, origin:'t3'})); });
+        el.addEventListener('dragend', ()=> el.classList.remove('dragging'));
+        defBank3.appendChild(el);
+      });
+    }
+
+    function setupDropzonesMulti(selector){
+      document.querySelectorAll(selector).forEach(z=>{
+        z.addEventListener('dragover', e=>{ e.preventDefault(); z.classList.add('over'); });
+        z.addEventListener('dragleave', ()=> z.classList.remove('over'));
+        z.addEventListener('drop', e=>{
+          e.preventDefault(); z.classList.remove('over');
+          let data;
+          try{ data = JSON.parse(e.dataTransfer.getData('text/plain')); }catch{ data=null }
+          const dragged = document.querySelector('.def.dragging');
+          if(dragged && dragged.dataset.origin==='t3'){
+            // clear any previous marking when moved
+            dragged.classList.remove('correctTile','incorrectTile');
+            z.appendChild(dragged);
+          }
+        });
+      });
+      // Also allow dragging back to the example bank
+      const clearZoneMarks = ()=>{
+        document.getElementById('t3Primary').classList.remove('correct','incorrect');
+        document.getElementById('t3Secondary').classList.remove('correct','incorrect');
+      };
+      defBank3.addEventListener('dragover', e=>{ e.preventDefault(); defBank3.classList.add('over'); });
+      defBank3.addEventListener('dragleave', ()=> defBank3.classList.remove('over'));
+      defBank3.addEventListener('drop', e=>{
+        e.preventDefault(); defBank3.classList.remove('over');
+        const dragged = document.querySelector('.def.dragging');
+        if(dragged && dragged.dataset.origin==='t3'){
+          dragged.classList.remove('correctTile','incorrectTile');
+          defBank3.appendChild(dragged);
+          clearZoneMarks();
+        }
+      });
+    }
+
+    function resetTask3(){
+      document.querySelectorAll('#task3 .dropzone .def').forEach(d=>{
+        if(d.dataset.origin==='t3') defBank3.appendChild(d);
+      });
+      document.querySelectorAll('#task3 .dropzone').forEach(z=> z.classList.remove('correct','incorrect'));
+      document.querySelectorAll('#task3 .def').forEach(d=> d.classList.remove('correctTile','incorrectTile'));
+      document.getElementById('t3Result').textContent='';
+      buildBank3();
+    }
+
+    function checkTask3(){
+      const zones = [
+        {el: document.getElementById('t3Primary'), cat:'primary'},
+        {el: document.getElementById('t3Secondary'), cat:'secondary'}
+      ];
+      let allCorrect = true; let total = 0; let correct = 0;
+      zones.forEach(({el,cat})=>{
+        const tiles = [...el.querySelectorAll('.def')].filter(d=>d.dataset.origin==='t3');
+        total += tiles.length;
+        let zoneOk = tiles.length>0;
+        tiles.forEach(t=>{
+          const ok = t.dataset.cat===cat;
+          t.classList.toggle('correctTile', ok);
+          t.classList.toggle('incorrectTile', !ok);
+          if(!ok) zoneOk = false;
+          if(ok) correct++;
+        });
+        if(zoneOk){ el.classList.add('correct'); el.classList.remove('incorrect'); }
+        else { el.classList.add('incorrect'); el.classList.remove('correct'); allCorrect = false; }
+      });
+      const res = document.getElementById('t3Result');
+      res.innerHTML = allCorrect && total===examplesT3.length
+        ? `<span class="ok">All examples sorted ✔</span>`
+        : `<span class="bad">Keep sorting</span>`;
+    }
+
+    document.getElementById('checkT3').addEventListener('click', checkTask3);
+    document.getElementById('resetT3').addEventListener('click', resetTask3);
+    buildBank3();
+    setupDropzonesMulti('#task3 .dropzone');
+  </script>
+</body>
+</html>
